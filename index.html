@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f1eddf">
+  <title>Softly spun — a cotton story</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap');
+    :root{--ink:#30362b;--moss:#596348;--cream:#f1eddf;--line:rgba(48,54,43,.2);--vyra-edge:clamp(20px,5vw,76px)}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--cream);color:var(--ink);font-family:Manrope,"Segoe UI",sans-serif}
+    .journey{height:900vh;position:relative;background:var(--cream)}
+    .hero{height:100svh;min-height:560px;position:sticky;top:0;overflow:hidden;isolation:isolate;background:#ddd8c3}
+    .ambient{position:absolute;inset:-5%;z-index:-2;background-position:center;background-size:cover;filter:blur(22px) saturate(.78);transform:scale(1.08);transition:background-image .15s;opacity:.42}
+    .hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(28,32,25,.62),rgba(28,32,25,.28) 48%,rgba(28,32,25,.02) 100%),linear-gradient(0deg,rgba(25,29,22,.24),transparent 28%);pointer-events:none}
+    .scene{position:absolute;inset:0;overflow:hidden}
+    .scene img{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;will-change:transform;transition:opacity .3s}
+    .scene img#frame{filter:saturate(1.08) contrast(1.055) brightness(1.025) sepia(.035);transform:scale(1.015)}
+    .scene img#echo{display:none}
+    .scene:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.34;background:radial-gradient(circle at 78% 12%,rgba(255,224,166,.22),rgba(255,224,166,.06) 25%,transparent 58%),linear-gradient(118deg,rgba(255,239,205,.02),rgba(201,145,68,.06) 78%,rgba(124,80,26,.05));mix-blend-mode:soft-light}
+    .scene:before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.16;background:radial-gradient(circle at 74% 15%,rgba(255,247,220,.55),rgba(255,247,220,.12) 15%,transparent 38%);filter:blur(18px);mix-blend-mode:screen}
+    .cinematic-title{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:24px;opacity:0;pointer-events:none;will-change:opacity}
+    .cinematic-title h2{margin:0;max-width:100%;font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-size:clamp(44px,9vw,132px);font-weight:600;line-height:.86;letter-spacing:-.045em;color:#5A191B;text-align:center;text-shadow:0 2px 18px rgba(241,237,223,.72)}
+    .cinematic-title .title-line{display:block;max-width:100%;white-space:normal}
+    .cinematic-title .title-line:first-child{font-size:.72em;letter-spacing:.01em;margin-bottom:.18em}
+    .vyra-hero{position:absolute;inset:0;z-index:4;opacity:0;pointer-events:none;color:#5A191B;will-change:opacity}
+    .vyra-header{position:absolute;inset:0 0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;padding:clamp(18px,2.3vw,36px) var(--vyra-edge);pointer-events:auto;opacity:0;transform:translateY(-12px);will-change:opacity,transform}
+    .vyra-brand{display:flex;align-items:center;gap:10px;color:#5A191B;text-decoration:none}
+    .vyra-brand img{width:clamp(42px,4.2vw,58px);height:clamp(42px,4.2vw,58px);object-fit:contain}
+    .vyra-nav{display:flex;align-items:center;justify-self:center;gap:clamp(18px,2.5vw,40px)}
+    .vyra-nav a,.vyra-actions a{position:relative;color:#5A191B;text-decoration:none;font-size:clamp(10px,.78vw,12px);font-weight:600;letter-spacing:.16em}
+    .vyra-nav a:after{content:"";position:absolute;left:0;right:100%;bottom:-7px;height:1px;background:#C5A477;transition:right .25s ease}
+    .vyra-nav a:hover:after,.vyra-nav a:focus-visible:after{right:0}
+    .vyra-actions{display:flex;align-items:center;justify-self:end;gap:24px}
+    .vyra-actions svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7}
+    .vyra-menu{display:none}
+    .vyra-welcome{position:absolute;inset:0;display:grid;place-items:center start;padding:clamp(110px,16vh,160px) var(--vyra-edge) clamp(90px,14vh,130px);text-align:left;pointer-events:auto}
+    .vyra-welcome-inner{max-width:980px;opacity:0;transform:translateY(18px);will-change:opacity,transform}
+    .vyra-kicker{margin:0 0 19px;font-size:clamp(11px,1vw,14px);font-weight:600;letter-spacing:.27em;text-transform:uppercase;color:#5A191B}
+    .vyra-welcome h1{margin:0;font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-size:clamp(48px,6.2vw,90px);font-weight:600;line-height:.92;letter-spacing:-.045em;color:#5A191B;text-shadow:0 2px 18px rgba(241,237,223,.76)}
+    .vyra-welcome h1 span{display:block}
+    .vyra-cta{display:inline-flex;align-items:center;justify-content:center;margin-top:34px;padding:15px 27px;border-radius:3px;background:#5A191B;color:#FFFDF7;text-decoration:none;font-size:clamp(10px,.86vw,12px);font-weight:600;letter-spacing:.15em;text-transform:uppercase;box-shadow:0 8px 24px rgba(90,25,27,.18);transition:transform .25s ease,background .25s ease,box-shadow .25s ease}
+    .vyra-cta:hover,.vyra-cta:focus-visible{transform:translateY(-2px);background:#471316;box-shadow:0 12px 28px rgba(90,25,27,.24)}
+    .vyra-actions .vyra-login{display:inline-flex;align-items:center;justify-content:center;width:96px;height:44px;padding:0;border-radius:3px;background:#5A191B;color:#FFFFFF;text-decoration:none;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;transition:transform .25s ease,background .25s ease}
+    .vyra-login:hover,.vyra-login:focus-visible{transform:translateY(-1px);background:#471316}
+    .count-badge{position:absolute;top:-9px;right:-10px;min-width:18px;height:18px;padding:0 5px;border-radius:20px;background:#5A191B;color:#FFFDF7;font:600 9px/18px Manrope,sans-serif;text-align:center;letter-spacing:0}
+    .section-pad{padding:clamp(72px,9vw,130px) clamp(24px,7vw,110px)}
+    .collections-preview{background:#F5EBD8;color:#5A191B}
+    .section-heading{text-align:center;max-width:760px;margin:0 auto clamp(42px,6vw,72px)}
+    .section-kicker{display:block;margin-bottom:14px;color:#A17B55;font-size:11px;font-weight:700;letter-spacing:.22em}
+    .section-heading h2,.brand-story h2,.page-hero h1,.route-heading h1{margin:0;font-family:"Playfair Display",Georgia,serif;font-size:clamp(42px,6vw,76px);font-weight:600;line-height:.95;letter-spacing:-.035em}
+    .section-heading p{margin:18px auto 0;max-width:600px;color:#735f53;font-size:15px;line-height:1.8}
+    .product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,2.3vw,34px)}
+    .product-card{position:relative;display:flex;flex-direction:column;min-width:0;background:#FFFDF7;border:1px solid rgba(90,25,27,.08);box-shadow:0 12px 36px rgba(90,25,27,.07);transition:transform .3s ease,box-shadow .3s ease}
+    .product-card:hover{transform:translateY(-5px);box-shadow:0 18px 44px rgba(90,25,27,.12)}
+    .product-image{position:relative;display:block;overflow:hidden;aspect-ratio:3/4;background:#E8D6B8}
+    .product-image img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+    .product-card:hover .product-image img{transform:scale(1.035)}
+    .wish-button{position:absolute;top:14px;right:14px;width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,253,247,.9);color:#5A191B;cursor:pointer;font-size:18px;line-height:38px;text-align:center;box-shadow:0 4px 14px rgba(90,25,27,.12)}
+    .wish-button.active{background:#5A191B;color:#FFFDF7}
+    .product-info{display:flex;flex:1;flex-direction:column;padding:20px}
+    .product-category{display:block;margin-bottom:8px;color:#A17B55;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+    .product-info h3{margin:0;font-family:"Playfair Display",Georgia,serif;font-size:21px;line-height:1.2;color:#5A191B}
+    .product-price{margin:9px 0 12px;font-size:14px;font-weight:700;color:#5A191B}
+    .product-description{margin:0 0 18px;color:#765f55;font-size:12px;line-height:1.65}
+    .product-actions{display:flex;gap:8px;margin-top:auto}
+    .small-button{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px;border:1px solid #5A191B;background:transparent;color:#5A191B;text-decoration:none;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .25s ease}
+    .small-button.primary{background:#5A191B;color:#FFFDF7}
+    .small-button:hover,.small-button:focus-visible{background:#471316;color:#FFFDF7}
+    .text-link{display:inline-flex;align-items:center;gap:10px;margin-top:42px;color:#5A191B;text-decoration:none;font-size:11px;font-weight:700;letter-spacing:.16em;border-bottom:1px solid #C5A477;padding-bottom:7px}
+    .brand-story{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);align-items:center;gap:clamp(45px,8vw,120px);background:#E8D6B8}
+    .brand-story-image{overflow:hidden;min-height:460px}
+    .brand-story-image img{width:100%;height:100%;min-height:460px;object-fit:cover}
+    .brand-story-copy h2{color:#5A191B}
+    .brand-story-copy p{margin:24px 0 0;max-width:620px;color:#68564f;font-size:15px;line-height:2}
+    .site-footer{padding:clamp(55px,7vw,90px) clamp(24px,7vw,110px) 28px;background:#5A191B;color:#FFFDF7}
+    .footer-grid{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:clamp(35px,5vw,70px)}
+    .footer-brand{display:flex;align-items:center;gap:12px;color:#FFFDF7;text-decoration:none;font-family:"Playfair Display",Georgia,serif;font-size:28px;font-weight:600;letter-spacing:.14em}
+    .footer-brand img{width:52px;height:52px;object-fit:contain}
+    .footer-grid p{max-width:330px;color:#E8D6B8;font-size:13px;line-height:1.8}
+    .footer-grid h3{margin:0 0 18px;color:#C5A477;font-size:11px;letter-spacing:.18em}
+    .footer-grid a{display:block;margin:10px 0;color:#FFFDF7;text-decoration:none;font-size:12px;line-height:1.5}
+    .social-links{display:flex;gap:10px;margin-top:18px}
+    .social-links a{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(255,253,247,.35);border-radius:50%;font-size:10px}
+    .social-links svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+    .footer-bottom{display:flex;justify-content:space-between;margin-top:55px;padding-top:22px;border-top:1px solid rgba(255,253,247,.18);color:#E8D6B8;font-size:10px;letter-spacing:.12em}
+    .route-page{min-height:100vh;background:#F5EBD8;color:#5A191B}
+    .site-header{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;padding:18px clamp(24px,5vw,76px);background:rgba(245,235,216,.96);border-bottom:1px solid rgba(90,25,27,.12);backdrop-filter:blur(12px)}
+    .site-header .vyra-brand img{width:48px;height:48px}
+    .site-header .vyra-nav{justify-self:center}
+    .site-header .vyra-actions{justify-self:end}
+    .page-hero{padding:clamp(70px,9vw,120px) clamp(24px,7vw,110px);text-align:center;background:#E8D6B8}
+    .page-hero p{max-width:690px;margin:20px auto 0;color:#68564f;font-size:15px;line-height:1.8}
+    .route-content{padding:clamp(60px,8vw,110px) clamp(24px,7vw,110px)}
+    .route-heading{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:42px}
+    .route-heading p{max-width:540px;margin:0;color:#68564f;font-size:14px;line-height:1.8}
+    .filter-bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:42px}
+    .filter-button{padding:11px 17px;border:1px solid rgba(90,25,27,.28);background:transparent;color:#5A191B;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+    .filter-button.active,.filter-button:hover{background:#5A191B;color:#FFFDF7}
+    .collections-page-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .empty-state{text-align:center;padding:70px 20px;border:1px solid rgba(90,25,27,.12);background:#FFFDF7}
+    .empty-state h2{font-family:"Playfair Display",Georgia,serif;font-size:36px;margin:0 0 12px}
+    .empty-state p{color:#68564f;margin:0 0 22px}
+    .detail-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.9fr);gap:clamp(40px,7vw,90px);align-items:start}
+    .detail-image{aspect-ratio:4/5;overflow:hidden;background:#E8D6B8}
+    .detail-image img{width:100%;height:100%;object-fit:cover}
+    .detail-copy h1{margin:10px 0 12px;font-family:"Playfair Display",Georgia,serif;font-size:clamp(42px,5vw,70px);line-height:1;color:#5A191B}
+    .detail-copy .detail-price{font-size:20px;font-weight:700}
+    .detail-copy p{color:#68564f;line-height:1.85}
+    .detail-actions{display:flex;gap:12px;margin-top:28px}
+    .detail-actions .small-button{max-width:240px}
+    .about-layout{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,7vw,90px);align-items:center}
+    .about-layout img{width:100%;min-height:520px;object-fit:cover}
+    .about-copy h2{font-family:"Playfair Display",Georgia,serif;font-size:clamp(38px,5vw,66px);line-height:1;color:#5A191B}
+    .about-copy p{color:#68564f;font-size:15px;line-height:2}
+    .support-layout{max-width:920px;margin:0 auto}
+    .support-layout h2{margin:34px 0 12px;font-family:"Playfair Display",Georgia,serif;font-size:30px;color:#5A191B}
+    .support-layout p,.support-layout li{color:#68564f;font-size:14px;line-height:1.9}
+    .support-layout ul{padding-left:20px}
+    .support-layout details{padding:18px 0;border-bottom:1px solid rgba(90,25,27,.16)}
+    .support-layout summary{cursor:pointer;color:#5A191B;font-weight:700}
+    .support-layout details p{margin:14px 0 0}
+    .contact-layout{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(40px,7vw,90px)}
+    .contact-copy h2{font-family:"Playfair Display",Georgia,serif;font-size:42px;margin:0 0 18px}
+    .contact-copy p{color:#68564f;line-height:1.8}
+    .contact-form,.login-form,.checkout-form{display:grid;gap:16px;padding:clamp(24px,4vw,44px);background:#FFFDF7;box-shadow:0 14px 40px rgba(90,25,27,.08)}
+    .form-field{display:grid;gap:7px}
+    .form-field label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+    .form-field input,.form-field textarea,.form-field select{width:100%;padding:14px;border:1px solid rgba(90,25,27,.24);background:#FFFDF7;color:#30362b;font:14px Manrope,sans-serif}
+    .form-field textarea{min-height:130px;resize:vertical}
+    .form-error{min-height:18px;color:#A52A2A;font-size:12px}
+    .form-success{padding:12px;background:#E8D6B8;color:#5A191B;font-size:13px}
+    .cart-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:40px}
+    .cart-item{display:grid;grid-template-columns:110px 1fr auto;gap:20px;align-items:center;padding:18px;border-bottom:1px solid rgba(90,25,27,.14)}
+    .cart-item img{width:110px;height:135px;object-fit:cover}
+    .cart-item h3{margin:0;font-family:"Playfair Display",Georgia,serif;font-size:21px}
+    .quantity-controls{display:flex;align-items:center;gap:10px;margin-top:14px}
+    .quantity-controls button{width:32px;height:32px;border:1px solid #5A191B;background:transparent;color:#5A191B;cursor:pointer}
+    .cart-summary{padding:28px;background:#FFFDF7;box-shadow:0 14px 40px rgba(90,25,27,.08)}
+    .cart-summary h2{font-family:"Playfair Display",Georgia,serif;font-size:28px;margin:0 0 20px}
+    .summary-row{display:flex;justify-content:space-between;margin:12px 0;font-size:13px}
+    .summary-total{padding-top:15px;border-top:1px solid rgba(90,25,27,.14);font-weight:700}
+    .login-wrap{max-width:520px;margin:0 auto}
+    .login-links{display:flex;justify-content:space-between;gap:12px;margin-top:8px}
+    .login-links a{color:#5A191B;font-size:12px}
+    .account-layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(30px,5vw,70px);align-items:start}
+    .account-sidebar{padding:26px;background:#E8D6B8}
+    .account-sidebar h2{margin:0 0 6px;font-family:"Playfair Display",Georgia,serif;font-size:26px;color:#5A191B}
+    .account-sidebar p{margin:0 0 22px;color:#68564f;font-size:12px}
+    .account-nav{display:grid;gap:5px}
+    .account-nav a{padding:11px 12px;color:#5A191B;text-decoration:none;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+    .account-nav a:hover,.account-nav a.active{background:#5A191B;color:#FFFDF7}
+    .account-panel{min-width:0}
+    .account-panel h1{margin:0 0 12px;font-family:"Playfair Display",Georgia,serif;font-size:clamp(40px,5vw,68px);line-height:1;color:#5A191B}
+    .account-panel>p{margin:0 0 30px;color:#68564f;line-height:1.8}
+    .account-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:32px}
+    .account-stat{padding:22px;background:#FFFDF7;border:1px solid rgba(90,25,27,.12)}
+    .account-stat strong{display:block;font-family:"Playfair Display",Georgia,serif;font-size:30px;color:#5A191B}
+    .account-stat span{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#68564f}
+    .account-profile-form{max-width:620px;padding:28px;background:#FFFDF7}
+    .account-order{display:flex;justify-content:space-between;gap:20px;padding:20px;margin-bottom:12px;background:#FFFDF7;border:1px solid rgba(90,25,27,.12)}
+    .account-order strong{color:#5A191B}
+    .account-order span{color:#68564f;font-size:12px}
+    .login-title span{display:block}
+    .demo-login{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0 0 18px;padding:14px 16px;background:#E8D6B8;color:#5A191B;font-size:12px;line-height:1.5}
+    .demo-login strong{font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+    .demo-login code{font-family:Manrope,sans-serif;font-weight:700}
+    .reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}
+    .reveal.visible{opacity:1;transform:none}
+    header{position:absolute;inset:0 0 auto;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:28px clamp(24px,5vw,76px);color:white}
+    .brand{display:flex;gap:11px;align-items:center;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+    .brand-mark{width:26px;height:26px;border:1px solid #fff9;border-radius:50%;display:grid;place-items:center;font-family:Georgia,serif;font-size:17px;font-weight:400}
+    .edition,.eyebrow,.meta,.side-note,.caption,.scroll-hint{font-family:"DM Mono",monospace;text-transform:uppercase;letter-spacing:.16em;font-size:10px}
+    .edition{opacity:.78}
+    main{position:relative;z-index:2;min-height:100svh;display:flex;align-items:center;padding:130px clamp(24px,10.2vw,155px) 138px;color:white;pointer-events:none}
+    .copy{max-width:590px;text-shadow:0 1px 20px #25291d26}
+    .eyebrow{display:flex;align-items:center;gap:12px;color:#f0e6c9;margin-bottom:28px}
+    .eyebrow:before{content:"";width:34px;height:1px;background:#e8dfc6}
+    h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(64px,9vw,126px);font-weight:400;line-height:.88;letter-spacing:-.065em;margin:0 0 28px}
+    h1 em{font-weight:400;color:#eee3c4}
+    .intro{font-size:clamp(14px,1.35vw,17px);line-height:1.8;max-width:385px;color:#fffde0d9;margin:0}
+    .bottom{position:absolute;z-index:3;bottom:30px;left:clamp(24px,5vw,76px);right:clamp(24px,5vw,76px);display:flex;justify-content:space-between;align-items:end;color:#fff}
+    .caption{letter-spacing:.1em;opacity:.84}.caption strong{font-weight:400;opacity:.7;margin-left:10px}
+    .controls{pointer-events:auto;display:flex;align-items:center;gap:15px}
+    .progress{width:92px;height:1px;background:#ffffff66;position:relative}
+    .progress i{display:block;height:1px;background:#fff;width:0%;transition:width .1s linear}
+    .scroll-label{font-family:"DM Mono",monospace;text-transform:uppercase;letter-spacing:.13em;font-size:9px;opacity:.85}
+    .side-note{position:absolute;right:clamp(24px,5vw,76px);top:50%;z-index:2;color:white;writing-mode:vertical-rl;opacity:.75}
+    .scroll-hint{position:absolute;z-index:2;bottom:31px;left:50%;transform:translateX(-50%);color:white;opacity:.8;display:flex;gap:12px;align-items:center}
+    .scroll-hint:before{content:"";height:27px;width:1px;background:#ffffff90}
+    .story{min-height:48vh;padding:clamp(64px,9vw,120px) 10vw;display:grid;grid-template-columns:1fr minmax(220px,430px);gap:45px;align-items:start;background:var(--cream)}
+    .story .eyebrow{color:var(--moss);margin:0}.story .eyebrow:before{background:var(--moss)}
+    .story h2{font:400 clamp(36px,5vw,68px)/1.02 Georgia,serif;letter-spacing:-.045em;margin:0;max-width:600px}
+    .story p{font-size:14px;line-height:1.9;color:#626553;margin:4px 0 0;max-width:370px}
+    @media(max-width:1100px){.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.collections-page-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.footer-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:760px){:root{--vyra-edge:20px}.vyra-header{display:flex;padding:18px var(--vyra-edge)}.vyra-nav{display:none}.vyra-menu{display:block;position:relative}.vyra-menu summary{list-style:none;cursor:pointer;color:#5A191B}.vyra-menu summary::-webkit-details-marker{display:none}.vyra-menu summary svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7}.vyra-menu nav{position:absolute;top:38px;right:0;width:max-content;min-width:190px;padding:14px;background:rgba(241,237,223,.96);box-shadow:0 12px 30px rgba(48,54,43,.14)}.vyra-menu nav a{display:block;padding:10px;color:#5A191B;text-decoration:none;font-size:11px;font-weight:600;letter-spacing:.14em}.vyra-actions{gap:16px}.vyra-actions>a:first-child{display:none}.vyra-welcome{padding:118px var(--vyra-edge) 94px}.vyra-welcome h1{font-size:clamp(40px,11vw,60px)}.vyra-kicker{font-size:10px;letter-spacing:.22em}.vyra-cta{margin-top:26px;padding:14px 20px}.vyra-actions .vyra-login{width:88px;height:42px;font-size:9px}.product-grid,.collections-page-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.brand-story,.about-layout,.detail-layout,.contact-layout,.cart-layout,.account-layout{grid-template-columns:1fr}.brand-story-image,.brand-story-image img,.about-layout img{min-height:360px}.route-heading{display:block}.route-heading p{margin-top:16px}.site-header{display:flex;padding:14px 20px}.site-header .vyra-nav{display:none}.site-header .vyra-actions{margin-left:auto}.site-header .vyra-menu{display:block}.footer-grid{grid-template-columns:1fr}.footer-bottom{display:grid;gap:10px}.cart-item{grid-template-columns:90px 1fr}.cart-item img{width:90px;height:110px}.cart-item>div:last-child{text-align:right}.account-stats{grid-template-columns:1fr}.account-sidebar{padding:18px}.account-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:520px){.product-grid,.collections-page-grid{grid-template-columns:1fr}.section-pad,.route-content,.page-hero{padding-left:20px;padding-right:20px}.product-actions{flex-direction:column}.site-header .vyra-actions>a:first-child{display:none}.site-header .vyra-login{display:none}.detail-actions{flex-direction:column}.detail-actions .small-button{max-width:none}}
+    @media(max-width:680px){header{padding-top:22px}.edition{font-size:8px}main{align-items:end;padding-bottom:27vh}.hero:after{background:linear-gradient(0deg,rgba(28,32,25,.72),rgba(28,32,25,.24) 68%,rgba(28,32,25,.08))}h1{font-size:clamp(66px,17vw,104px)}.intro{max-width:320px}.side-note{display:none}.scroll-hint{left:auto;right:24px;transform:none}.story{grid-template-columns:1fr;gap:24px}.bottom{bottom:23px}.progress{width:54px}.cinematic-title h2{font-size:clamp(40px,12vw,72px);line-height:.9}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.scene img{transition:none}}
+  </style>
+</head>
+<body>
+  <section class="journey" id="journey" aria-label="Scroll through cotton becoming thread">
+  <div class="hero" aria-label="A scroll controlled cotton field to thread animation">
+    <div class="ambient" id="ambient" aria-hidden="true"></div>
+    <div class="scene" aria-hidden="true"><img id="echo" alt=""><img id="frame" alt=""></div>
+    <div class="cinematic-title" id="cinematic-title" aria-hidden="true"><h2><span class="title-line">BORN</span><span class="title-line">FROM COTTON</span></h2></div>
+    <div class="vyra-hero" id="vyra-hero" inert>
+      <header class="vyra-header">
+        <a class="vyra-brand" href="#home-frame" aria-label="VYRA home"><img src="vyra_logo.png" alt="VYRA monogram"></a>
+        <nav class="vyra-nav" aria-label="Primary navigation">
+          <a href="#home-frame">HOME</a><a href="#collections">COLLECTIONS</a><a href="#about">ABOUT US</a><a href="#contact">CONTACT US</a>
+        </nav>
+        <div class="vyra-actions">
+          <a href="#wishlist" aria-label="Wishlist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.7a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.4 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg><span class="count-badge" data-count="wishlist">0</span></a>
+          <a href="#cart" aria-label="Shopping bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="count-badge" data-count="cart">0</span></a>
+          <details class="vyra-menu"><summary aria-label="Open navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary><nav aria-label="Mobile navigation"><a href="#home-frame">HOME</a><a href="#collections">COLLECTIONS</a><a href="#about">ABOUT US</a><a href="#contact">CONTACT US</a></nav></details>
+          <a class="vyra-login" href="#login">LOGIN</a>
+        </div>
+      </header>
+      <main class="vyra-welcome">
+        <div class="vyra-welcome-inner">
+          <p class="vyra-kicker">THE ART OF DRAPING</p>
+          <h1><span>Where Tradition</span><span>Meets Grace</span></h1>
+          <a class="vyra-cta" href="#collections">DISCOVER OUR COLLECTIONS</a>
+        </div>
+      </main>
+    </div>
+    <div class="bottom"><div class="controls"><div class="progress" aria-hidden="true"><i id="progress"></i></div></div></div>
+  </div>
+  </section>
+  <div id="home-content">
+    <section class="collections-preview section-pad" id="collections-preview">
+      <div class="section-heading reveal"><span class="section-kicker">THE VYRA EDIT</span><h2>OUR COLLECTIONS</h2><p>Explore timeless sarees crafted to celebrate elegance and tradition.</p></div>
+      <div class="product-grid preview-grid" id="preview-grid"></div>
+      <a class="text-link" href="#collections">VIEW THE COMPLETE COLLECTION <span>→</span></a>
+    </section>
+    <section class="brand-story section-pad" id="story">
+      <div class="brand-story-image reveal"><img src="assets/title-elegance-tradition-closeup-grace.jpg" alt="Intricate VYRA saree craftsmanship"></div>
+      <div class="brand-story-copy reveal"><span class="section-kicker">HERITAGE IN EVERY THREAD</span><h2>THE STORY OF VYRA</h2><p>At VYRA, every saree tells a story of tradition, craftsmanship and timeless beauty. Inspired by the richness of Indian heritage, we bring together graceful designs and thoughtful details to celebrate the art of draping. Discover sarees that make every moment feel special.</p><a class="text-link" href="#about">DISCOVER OUR STORY <span>→</span></a></div>
+    </section>
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div><a class="footer-brand" href="#home-frame"><img src="vyra_logo.png" alt="VYRA monogram"></a><p>Timeless sarees shaped by Indian heritage, thoughtful craft and modern grace.</p></div>
+        <div><h3>QUICK LINKS</h3><a href="#home-frame">Home</a><a href="#collections">Collections</a><a href="#about">About Us</a><a href="#contact">Contact Us</a></div>
+        <div><h3>CUSTOMER SUPPORT</h3><a href="#support-shipping">Shipping Information</a><a href="#support-returns">Returns & Exchanges</a><a href="#support-faqs">FAQs</a><a href="#support-privacy">Privacy Policy</a><a href="#support-terms">Terms & Conditions</a></div>
+        <div><h3>CONTACT</h3><a href="mailto:hello@vyra.example">hello@vyra.example</a><a href="tel:+910000000000">+91 XXXXX XXXXX</a><div class="social-links"><a href="#social-instagram" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a><a href="#social-facebook" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h4V4h-4a5 5 0 0 0-5 5v3H6v4h3v5h4v-5h4l1-4h-5V9a1 1 0 0 1 1-1Z"/></svg></a><a href="#social-pinterest" aria-label="Pinterest"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10.2 6.5h3.1c2.7 0 4.5 1.5 4.5 3.9 0 2.9-2 4.7-4.9 4.7h-1.2v3.4H9.2V6.5h1Zm1.5 2.2v4.2h1.2c1.6 0 2.5-.8 2.5-2.1 0-1.3-.9-2.1-2.5-2.1h-1.2Z" fill="currentColor" stroke="none"/></svg></a></div></div>
+      </div>
+      <div class="footer-bottom"><span>© 2026 VYRA. All Rights Reserved.</span><span>CRAFTED WITH GRACE</span></div>
+    </footer>
+  </div>
+  <div id="route-app" hidden></div>
+  <script>
+    (()=>{
+      const stages=[
+        {prefix:'0127(5)-',total:150,label:'Cotton fields'},
+        {prefix:'0127(4)-',total:300,label:'The cotton flower'},
+        {prefix:'magnific_begin-with-the-exact-floating-white-cotton-boll_huWmlUBvqL-',total:150,label:'A boll becomes a thread ball'},
+        {prefix:'magnific_the-yarn-ball-gently-floats-in-the-centre_s7CgXvpl8e-',total:75,label:'The thread ball spreads into fibres'},
+        {prefix:'magnific_the-yarn-ball-gently-floats-in-the-centre_s7CgXvpl8e-',total:75,label:'Fibres are woven into cloth',start:75},
+        {prefix:'magnific_the-floating-fabric_N2xRRUa6D9-',total:150,label:'Fibres become woven cloth'}
+      ];
+      const frame=document.querySelector('#frame'),progress=document.querySelector('#progress'),journey=document.querySelector('#journey'),vyraHero=document.querySelector('#vyra-hero'),vyraHeader=document.querySelector('.vyra-header'),vyraWelcome=document.querySelector('.vyra-welcome-inner'),cinematicTitle=document.querySelector('#cinematic-title');
+      const count=stages.reduce((n,s)=>n+s.total,0),referenceFrame=750+106,heroRevealProgress=referenceFrame/(count-1),homeFrame=750+146,homeFrameProgress=homeFrame/(count-1),titleReferenceFrame=stages.slice(0,2).reduce((n,s)=>n+s.total,0),titleRevealStart=(titleReferenceFrame-30*5)/(count-1);let current='',target=0,shown=0,scrollDirection=1,raf=0,lastWarmAt=-20;
+      const cache=new Map();
+      const products=[
+        {id:'navratri-red',name:'Navratri Radiance Saree',price:15990,category:'Festive',image:'assets/celebration-navratri-deity.jpg',description:'A luminous red saree designed for festive evenings and joyful celebrations.'},
+        {id:'emerald-velvet',name:'Emerald Heirloom Saree',price:18990,category:'Traditional',image:'assets/elegant-dark-green-designer-saree-with-intricate-embroidery-traditional-indian-attire.jpg',description:'Deep emerald silk with intricate heritage-inspired embroidery.'},
+        {id:'ivory-rose',name:'Ivory Rose Saree',price:16990,category:'Wedding',image:'assets/elegant-indian-woman.jpg',description:'A graceful ivory and rose drape with refined ceremonial detailing.'},
+        {id:'maroon-evening',name:'Maroon Evening Saree',price:21990,category:'Wedding',image:'assets/elegant-maroon-silk-saree-with-intricate-border-timeless-evening-attire.jpg',description:'Rich maroon silk with a dramatic embellished border.'},
+        {id:'burnt-orange',name:'Burnt Orange Bridal Saree',price:24990,category:'Wedding',image:'assets/photo-pakistani-bride-wearing-modern-bridal-saree-warm-burnt-orange.jpg',description:'Warm burnt orange silk crafted for memorable bridal occasions.'},
+        {id:'pink-banarasi',name:'Pink Banarasi Saree',price:17990,category:'Traditional',image:'assets/pink-banarasi-silk-saree.jpg',description:'A classic pink Banarasi weave with timeless gold motifs.'},
+        {id:'golden-grace',name:'Golden Grace Saree',price:14990,category:'Contemporary',image:'assets/title-elegance-tradition-closeup-grace.jpg',description:'A contemporary ivory drape with ornate gold craftsmanship.'},
+        {id:'embrace-red',name:'Embrace Red Saree',price:16990,category:'Festive',image:'assets/title-elegant-embrace-woman-traditional-attire.jpg',description:'A regal red saree balancing traditional weave and modern elegance.'},
+        {id:'navy-gold',name:'Navy Gold Saree',price:18990,category:'Traditional',image:'assets/woman-navy-blue-saree-with-green-bangles.jpg',description:'Midnight navy silk enriched with fine gold detailing.'},
+        {id:'purple-silk',name:'Purple Silk Saree',price:15990,category:'Contemporary',image:'assets/woman-purple-sari-stands-front-building.jpg',description:'A refined purple silk saree with a contemporary silhouette.'},
+        {id:'scarlet-border',name:'Scarlet Heritage Saree',price:16990,category:'Festive',image:'assets/woman-red-sari-with-red-background.jpg',description:'Scarlet draping with a beautifully structured heritage border.'},
+        {id:'chestnut-red',name:'Chestnut Red Saree',price:19990,category:'Wedding',image:'assets/woman-with-chestnut-hair-wearing-red-saree-with-fine-shimmer-yellow-blouse.jpg',description:'A statement red saree with warm golden accents.'},
+        {id:'saffron-weave',name:'Saffron Weave Saree',price:14990,category:'Contemporary',image:'assets/young-woman-posing-while-wearing-traditional-sari-garment.jpg',description:'A modern saffron weave with elegant contrasting details.'}
+      ];
+      const routeApp=document.querySelector('#route-app'),homeContent=document.querySelector('#home-content'),journeySection=document.querySelector('#journey');
+      const readStore=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}};
+      let wishlist=readStore('vyra-wishlist',[]),cart=readStore('vyra-cart',{}),currentUser=readStore('vyra-user',null);
+      const saveStore=()=>{localStorage.setItem('vyra-wishlist',JSON.stringify(wishlist));localStorage.setItem('vyra-cart',JSON.stringify(cart))};
+      const money=value=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(value);
+      const productById=id=>products.find(p=>p.id===id);
+      function frameAt(p){let n=Math.min(count-1,Math.max(0,Math.round(p*(count-1))));for(const s of stages){if(n<s.total)return {stage:s,index:n,global:Math.round(p*(count-1))};n-=s.total}return {stage:stages.at(-1),index:stages.at(-1).total-1,global:count-1}}
+      function urlAt(global){let n=global;for(const s of stages){if(n<s.total)return `${s.prefix}${String((s.start||0)+n+1).padStart(4,'0')}.jpg`;n-=s.total}const last=stages.at(-1);return `${last.prefix}${String((last.start||0)+last.total).padStart(4,'0')}.jpg`}
+      function warm(url){if(cache.has(url)){const old=cache.get(url);cache.delete(url);cache.set(url,old);return}const im=new Image();im.decoding='async';im.fetchPriority='low';im.src=url;im.decode().catch(()=>{});cache.set(url,im);if(cache.size>36)cache.delete(cache.keys().next().value)}
+      function titleOpacity(p){const smooth=t=>t*t*(3-2*t),referenceProgress=titleReferenceFrame/(count-1);if(p<titleRevealStart)return 0;if(p<referenceProgress)return smooth((p-titleRevealStart)/(referenceProgress-titleRevealStart));if(p<.62)return 1;if(p<.68)return 1-smooth((p-.62)/.06);return 0}
+      function revealAmount(p,start,end){const t=Math.min(1,Math.max(0,(p-start)/(end-start)));return t*t*(3-2*t)}
+      function heroOpacity(p){return p<heroRevealProgress?0:1}
+      function headerMarkup(){return `<header class="site-header"><a class="vyra-brand" href="#home-frame" aria-label="VYRA home"><img src="vyra_logo.png" alt="VYRA monogram"></a><nav class="vyra-nav" aria-label="Primary navigation"><a href="#home-frame">HOME</a><a href="#collections">COLLECTIONS</a><a href="#about">ABOUT US</a><a href="#contact">CONTACT US</a></nav><div class="vyra-actions"><a href="#wishlist" aria-label="Wishlist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.7a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.4 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg><span class="count-badge" data-count="wishlist">0</span></a><a href="#cart" aria-label="Shopping bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="count-badge" data-count="cart">0</span></a><details class="vyra-menu"><summary aria-label="Open navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary><nav aria-label="Mobile navigation"><a href="#home-frame">HOME</a><a href="#collections">COLLECTIONS</a><a href="#about">ABOUT US</a><a href="#contact">CONTACT US</a></nav></details><a class="vyra-login" href="${currentUser?'#account':'#login'}">${currentUser?'ACCOUNT':'LOGIN'}</a></div></header>`}
+      function footerMarkup(){return `<footer class="site-footer"><div class="footer-grid"><div><a class="footer-brand" href="#home-frame"><img src="vyra_logo.png" alt="VYRA monogram"></a><p>Timeless sarees shaped by Indian heritage, thoughtful craft and modern grace.</p></div><div><h3>QUICK LINKS</h3><a href="#home-frame">Home</a><a href="#collections">Collections</a><a href="#about">About Us</a><a href="#contact">Contact Us</a></div><div><h3>CUSTOMER SUPPORT</h3><a href="#support-shipping">Shipping Information</a><a href="#support-returns">Returns & Exchanges</a><a href="#support-faqs">FAQs</a><a href="#support-privacy">Privacy Policy</a><a href="#support-terms">Terms & Conditions</a></div><div><h3>CONTACT</h3><a href="mailto:hello@vyra.example">hello@vyra.example</a><a href="tel:+910000000000">+91 XXXXX XXXXX</a><div class="social-links"><a href="#social-instagram" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a><a href="#social-facebook" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h4V4h-4a5 5 0 0 0-5 5v3H6v4h3v5h4v-5h4l1-4h-5V9a1 1 0 0 1 1-1Z"/></svg></a><a href="#social-pinterest" aria-label="Pinterest"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10.2 6.5h3.1c2.7 0 4.5 1.5 4.5 3.9 0 2.9-2 4.7-4.9 4.7h-1.2v3.4H9.2V6.5h1Zm1.5 2.2v4.2h1.2c1.6 0 2.5-.8 2.5-2.1 0-1.3-.9-2.1-2.5-2.1h-1.2Z" fill="currentColor" stroke="none"/></svg></a></div></div></div><div class="footer-bottom"><span>© 2026 VYRA. All Rights Reserved.</span><span>CRAFTED WITH GRACE</span></div></footer>`}
+      function updateCounts(){document.querySelectorAll('[data-count="wishlist"]').forEach(el=>el.textContent=wishlist.length);document.querySelectorAll('[data-count="cart"]').forEach(el=>el.textContent=Object.values(cart).reduce((sum,q)=>sum+q,0));const heroLogin=document.querySelector('.vyra-hero .vyra-login');if(heroLogin){heroLogin.textContent=currentUser?'ACCOUNT':'LOGIN';heroLogin.href=currentUser?'#account':'#login'}}
+      function showToast(message){const toast=document.createElement('div');toast.textContent=message;toast.style.cssText='position:fixed;right:24px;bottom:24px;z-index:100;padding:14px 18px;background:#5A191B;color:#FFFDF7;font-size:12px;box-shadow:0 12px 30px rgba(90,25,27,.22)';document.body.append(toast);setTimeout(()=>toast.remove(),1800)}
+      function toggleWishlist(id){wishlist=wishlist.includes(id)?wishlist.filter(x=>x!==id):[...wishlist,id];saveStore();updateCounts();if(routeApp.hidden)renderHomePreview();else renderRoute();showToast(wishlist.includes(id)?'Added to wishlist':'Removed from wishlist')}
+      function addToCart(id){cart[id]=(cart[id]||0)+1;saveStore();updateCounts();showToast('Added to your cart')}
+      function productCard(p){const wished=wishlist.includes(p.id);return `<article class="product-card reveal"><a class="product-image" href="#product/${p.id}" aria-label="View ${p.name}"><img src="${p.image}" alt="${p.name}" loading="lazy"></a><button class="wish-button ${wished?'active':''}" data-action="wishlist" data-id="${p.id}" aria-label="${wished?'Remove from':'Add to'} wishlist">${wished?'♥':'♡'}</button><div class="product-info"><span class="product-category">${p.category}</span><h3>${p.name}</h3><p class="product-price">${money(p.price)}</p><p class="product-description">${p.description}</p><div class="product-actions"><a class="small-button" href="#product/${p.id}">VIEW DETAILS</a><button class="small-button primary" data-action="cart" data-id="${p.id}">ADD TO CART</button></div></div></article>`}
+      function renderHomePreview(){const grid=document.querySelector('#preview-grid');if(grid)grid.innerHTML=products.slice(0,4).map(productCard).join('');initReveal()}
+      function renderCollections(){const filters=['All Sarees','Traditional','Wedding','Festive','Contemporary'];let active='All Sarees';const grid=()=>products.filter(p=>active==='All Sarees'||p.category===active).map(productCard).join('');routeApp.innerHTML=`<div class="route-page">${headerMarkup()}<section class="page-hero reveal"><span class="section-kicker">THE VYRA EDIT</span><h1>OUR COLLECTIONS</h1><p>Explore timeless sarees crafted to celebrate elegance and tradition.</p></section><section class="route-content"><div class="filter-bar">${filters.map(f=>`<button class="filter-button ${f===active?'active':''}" data-action="filter" data-filter="${f}">${f}</button>`).join('')}</div><div class="product-grid collections-page-grid" id="collection-grid">${grid()}</div></section>${footerMarkup()}</div>`;initReveal()}
+      function renderAbout(){routeApp.innerHTML=`<div class="route-page">${headerMarkup()}<section class="page-hero reveal"><span class="section-kicker">THE STORY OF VYRA</span><h1>Tradition, Thoughtfully Reimagined</h1><p>We celebrate the art of draping through graceful design, heritage craft and a modern editorial eye.</p></section><section class="route-content about-layout reveal"><img src="assets/title-elegant-embrace-woman-traditional-attire.jpg" alt="VYRA traditional saree craftsmanship"><div class="about-copy"><span class="section-kicker">OUR PHILOSOPHY</span><h2>Grace in Every Detail</h2><p>At VYRA, every saree tells a story of tradition, craftsmanship and timeless beauty. Inspired by the richness of Indian heritage, we bring together graceful designs and thoughtful details to celebrate the art of draping.</p><p>Our approach honours skilled artisans and enduring textile traditions while shaping pieces for the contemporary woman. We believe elegance should feel personal, expressive and effortless.</p></div></section>${footerMarkup()}</div>`;initReveal()}
+      function renderContact(){routeApp.innerHTML=`<div class="route-page">${headerMarkup()}<section class="page-hero reveal"><span class="section-kicker">CONTACT VYRA</span><h1>We Would Love to Hear From You</h1><p>For styling guidance, product enquiries or collaboration ideas, send us a message.</p></section><section class="route-content contact-layout"><div class="contact-copy reveal"><h2>Begin a Conversation</h2><p><strong>Email:</strong><br>hello@vyra.example</p><p><strong>Phone:</strong><br>+91 XXXXX XXXXX</p><p><strong>Hours:</strong><br>Monday–Saturday, 10:00–18:00</p></div><form class="contact-form reveal" data-form="contact"><div class="form-field"><label for="contact-name">Name</label><input id="contact-name" name="name" required></div><div class="form-field"><label for="contact-email">Email</label><input id="contact-email" name="email" type="email" required></div><div class="form-field"><label for="contact-subject">Subject</label><input id="contact-subject" name="subject" required></div><div class="form-field"><label for="contact-message">Message</label><textarea id="contact-message" name="message" required></textarea></div><div class="form-error" aria-live="polite"></div><button class="small-button primary" type="submit">SEND MESSAGE</button><div class="form-success" hidden>Thank you. Your message has been received.</div></form></section>${footerMarkup()}</div>`;initReveal()}
+      function renderWishlist(){const items=products.filter(p=>wishlist.includes(p.id));routeApp.innerHTML=`<div class="route-page">${headerMarkup()}<section class="page-hero reveal"><span class="section-kicker">YOUR EDIT</span><h1>WISHLIST</h1><p>Keep the sarees you love close at hand.</p></section><section class="route-content">${items.length?`<div class="product-grid collections-page-grid">${items.map(productCard).join('')}</div>`:`<div class="empty-state"><h2>Your wishlist is waiting.</h2><p>Explore the collection and save the sarees you love.</p><a class="small-button primary" href="#collections">EXPLORE COLLECTIONS</a></div>`}</section>${footerMarkup()}</div>`;initReveal()}
+      function renderCart(){const items=Object.entries(cart).map(([id,q])=>({product:productById(id),quantity:q})).filter(x=>x.product);const subtotal=items.reduce((sum,x)=>sum+x.product.price*x.quantity,0);routeApp.innerHTML=`<div class="route-page">${headerMarkup()}<section class="page-hero reveal"><span class="section-kicker">YOUR SELECTION</span><h1>SHOPPING BAG</h1><p>Review your sarees before continuing to checkout.</p></section><section class="route-content"><div class="cart-layout">${items.length?`<div>${items.map(x=>`<article class="cart-item"><img src="${x.product.image}" alt="${x.product.name}"><div><h3>${x.product.name}</h3><p>${money(x.product.price)}</p><div class="quantity-controls"><button data-action="qty" data-id="${x.product.id}" data-delta="-1" aria-label="Decrease quantity">−</button><span>${x.quantity}</span><button data-action="qty" data-id="${x.product.id}" data-delta="1" aria-label="Increase quantity">+</button></div></div><div><button class="small-button" data-action="remove" data-id="${x.product.id}">REMOVE</button></div></article>`).join('')}</div><aside class="cart-summary"><h2>Order Summary</h2><div class="summary-row"><span>Subtotal</span><strong>${money(subtotal)}</strong></div><div class="summary-row"><span>Shipping</span><span>Calculated at checkout</span></div><div class="summary-row summary-total"><span>Total</span><strong>${money(subtotal)}</strong></div><a class="small-button primary" href="#checkout">CONTINUE TO CHECKOUT</a><a class="text-link" href="#collections">CONTINUE SHOPPING</a></aside>`:`<div class="empty-state"><h2>Your bag is empty.</h2><p>Discover a saree made for your next memorable moment.</p><a class="small-button primary" href="#collections">EXPLORE COLLECTIONS</a></div>`}</div></section>${footerMarkup()}</div>`;initReveal()}
+      function renderProduct(id){const p=productById(id)||products[0];routeApp.innerHTML=`<div class="route-page">${headerMarkup()}<section class="route-content detail-layout reveal"><div class="detail-image"><img src="${p.image}" alt="${p.name}"></div><div class="detail-copy"><span class="section-kicker">${p.category}</span><h1>${p.name}</h1><p class="detail-price">${money(p.price)}</p><p>${p.description} Crafted in a refined finish for timeless occasions, this saree brings together graceful draping, considered detail and enduring beauty.</p><div class="detail-actions"><button class="small-button primary" data-action="cart" data-id="${p.id}">ADD TO CART</button><button class="small-button" data-action="wishlist" data-id="${p.id}">${wishlist.includes(p.id)?'REMOVE FROM WISHLIST':'ADD TO WISHLIST'}</button></div></div></section>${footerMarkup()}</div>`;initReveal()}
+      function renderLogin(mode='login'){
+        const isForgot=mode==='forgot',isCreate=mode==='create';
+        const title=isForgot?'<span>RESET YOUR</span><span>PASSWORD</span>':isCreate?'CREATE YOUR ACCOUNT':'WELCOME BACK';
+        const copy=isForgot?'Enter your email and we will send reset instructions.':isCreate?'Create an account to save your favourites and checkout faster.':'Sign in to continue your VYRA journey.';
+        const demo=isForgot||isCreate?'':`<div class="demo-login" aria-label="Demo login credentials"><strong>Demo Email</strong><code>demo@vyra.com</code><strong>Demo Password</strong><code>vyra123</code></div>`;
+        routeApp.innerHTML=`<div class="route-page">${headerMarkup()}<section class="route-content"><div class="login-wrap"><div class="section-heading reveal"><span class="section-kicker">VYRA</span><h1 class="${isForgot?'login-title':''}">${title}</h1><p>${copy}</p></div><form class="login-form reveal" data-form="${isForgot?'forgot':isCreate?'create':'login'}">${demo}${isCreate?'<div class="form-field"><label for="login-name">Name</label><input id="login-name" name="name" required></div>':''}<div class="form-field"><label for="login-email">Email</label><input id="login-email" name="email" type="email" placeholder="${isForgot||isCreate?'you@example.com':'demo@vyra.com'}" required></div>${!isForgot?'<div class="form-field"><label for="login-password">Password</label><input id="login-password" name="password" type="password" minlength="6" placeholder="vyra123" required></div>':''}<div class="form-error" aria-live="polite"></div><button class="small-button primary" type="submit">${isForgot?'SEND RESET LINK':isCreate?'CREATE ACCOUNT':'LOGIN'}</button><div class="form-success" hidden>Thank you. Your request has been received.</div>${isForgot?'':`<div class="login-links"><a href="#forgot-password">Forgot Password?</a><a href="#create-account">Create Account</a></div>`}</form></div></section>${footerMarkup()}</div>`;initReveal()
+      }
+      function renderAccount(section='overview'){
+        if(section==='logout'){currentUser=null;localStorage.removeItem('vyra-user');location.hash='#login';return}
+        if(!currentUser){location.hash='#login';return}
+        const active=section==='overview'||section==='profile'||section==='orders'||section==='wishlist'||section==='cart'?section:'overview';
+        const nav=`<nav class="account-nav" aria-label="User account"><a class="${active==='overview'?'active':''}" href="#account">OVERVIEW</a><a class="${active==='profile'?'active':''}" href="#account/profile">MY PROFILE</a><a class="${active==='orders'?'active':''}" href="#account/orders">MY ORDERS</a><a class="${active==='wishlist'?'active':''}" href="#account/wishlist">WISHLIST</a><a class="${active==='cart'?'active':''}" href="#account/cart">MY CART</a><a href="#account/logout">LOGOUT</a></nav>`;
+        let panel='';
+        if(active==='profile'){
+          panel=`<div class="account-panel"><h1>MY PROFILE</h1><p>Manage the details associated with your VYRA account.</p><form class="account-profile-form" data-form="profile"><div class="form-field"><label for="account-name">Name</label><input id="account-name" name="name" value="${currentUser.name||''}" required></div><div class="form-field"><label for="account-email">Email</label><input id="account-email" name="email" type="email" value="${currentUser.email||''}" required></div><div class="form-error" aria-live="polite"></div><button class="small-button primary" type="submit">SAVE PROFILE</button><div class="form-success" hidden>Your profile has been updated.</div></form></div>`;
+        }else if(active==='orders'){
+          panel=`<div class="account-panel"><h1>MY ORDERS</h1><p>Review your VYRA purchases and order status.</p><div class="account-order"><div><strong>No orders yet</strong><br><span>Your order history will appear here after checkout.</span></div><a class="small-button" href="#collections">SHOP COLLECTIONS</a></div></div>`;
+        }else if(active==='wishlist'){
+          const items=products.filter(p=>wishlist.includes(p.id));
+          panel=`<div class="account-panel"><h1>WISHLIST</h1><p>Your saved VYRA sarees.</p>${items.length?`<div class="product-grid collections-page-grid">${items.map(productCard).join('')}</div>`:`<div class="empty-state"><h2>No saved sarees yet.</h2><p>Explore the collection and add your favourites.</p><a class="small-button primary" href="#collections">EXPLORE COLLECTIONS</a></div>`}</div>`;
+        }else if(active==='cart'){
+          const items=Object.entries(cart).map(([id,q])=>({product:productById(id),quantity:q})).filter(x=>x.product);
+          const subtotal=items.reduce((sum,x)=>sum+x.product.price*x.quantity,0);
+          panel=`<div class="account-panel"><h1>MY CART</h1><p>Your selected sarees and current subtotal.</p>${items.length?`<div class="account-order"><div><strong>${items.length} ${items.length===1?'item':'items'} in your cart</strong><br><span>Subtotal: ${money(subtotal)}</span></div><a class="small-button primary" href="#cart">VIEW CART</a></div>`:`<div class="empty-state"><h2>Your cart is empty.</h2><p>Discover a saree made for your next memorable moment.</p><a class="small-button primary" href="#collections">EXPLORE COLLECTIONS</a></div>`}</div>`;
+        }else{
+          panel=`<div class="account-panel"><h1>WELCOME, ${currentUser.name.toUpperCase()}</h1><p>Your VYRA account keeps your favourites, cart and profile in one place.</p><div class="account-stats"><div class="account-stat"><strong>${wishlist.length}</strong><span>Saved Sarees</span></div><div class="account-stat"><strong>${Object.values(cart).reduce((sum,q)=>sum+q,0)}</strong><span>Cart Items</span></div><div class="account-stat"><strong>0</strong><span>Orders</span></div></div><div class="account-order"><div><strong>Continue exploring</strong><br><span>Discover timeless sarees for every occasion.</span></div><a class="small-button primary" href="#collections">VIEW COLLECTIONS</a></div></div>`;
+        }
+        routeApp.innerHTML=`<div class="route-page">${headerMarkup()}<section class="route-content"><div class="account-layout reveal"><aside class="account-sidebar"><h2>MY ACCOUNT</h2><p>${currentUser.email}</p>${nav}</aside>${panel}</div></section>${footerMarkup()}</div>`;initReveal()
+      }
+      function renderCheckout(){routeApp.innerHTML=`<div class="route-page">${headerMarkup()}<section class="page-hero reveal"><span class="section-kicker">SECURE CHECKOUT</span><h1>CHECKOUT</h1><p>This interface is ready for a payment integration when you are.</p></section><section class="route-content"><form class="checkout-form reveal" data-form="checkout"><div class="form-field"><label for="checkout-name">Full Name</label><input id="checkout-name" required></div><div class="form-field"><label for="checkout-email">Email</label><input id="checkout-email" type="email" required></div><div class="form-field"><label for="checkout-address">Delivery Address</label><textarea id="checkout-address" required></textarea></div><div class="form-field"><label for="checkout-city">City</label><input id="checkout-city" required></div><div class="form-error" aria-live="polite"></div><button class="small-button primary" type="submit">CONTINUE TO PAYMENT</button><div class="form-success" hidden>Checkout details are ready. Payment integration is not enabled.</div></form></section>${footerMarkup()}</div>`;initReveal()}
+      function renderSupport(type){
+        const support={
+          shipping:{title:'SHIPPING INFORMATION',intro:'Everything you need to know about receiving your VYRA saree.',body:`<h2>Processing & Dispatch</h2><p>Orders are prepared with care after purchase confirmation. Dispatch timelines may vary for handcrafted or made-to-order sarees.</p><h2>Delivery Estimates</h2><p>Delivery estimates are shown at checkout and depend on your delivery location and selected shipping method.</p><h2>Tracking</h2><p>Tracking information will be shared once your order has been dispatched.</p><h2>Shipping Questions</h2><p>For delivery questions, please contact VYRA through our contact page with your order reference.</p>`},
+          returns:{title:'RETURNS & EXCHANGES',intro:'A clear guide to returns, exchanges and product care.',body:`<h2>Return Eligibility</h2><p>Items should be unused, unworn and returned in their original packaging with all tags attached.</p><h2>Exchange Requests</h2><p>Exchange requests should be made within the return window shown on your order confirmation.</p><h2>How to Begin</h2><p>Contact VYRA with your order number, item details and reason for return or exchange.</p><h2>Special Pieces</h2><p>Made-to-order, altered and personalized pieces may not be eligible for return unless they arrive damaged or incorrect.</p>`},
+          faqs:{title:'FREQUENTLY ASKED QUESTIONS',intro:'Quick answers to common questions about shopping with VYRA.',body:`<details open><summary>How do I choose the right saree?</summary><p>Browse by category, occasion and colour. Our contact team can help you select a saree for your event.</p></details><details><summary>How should I care for my saree?</summary><p>Dry clean delicate silk and embroidered sarees. Store them in a breathable fabric cover away from direct sunlight.</p></details><details><summary>Can I change my order?</summary><p>Contact us as soon as possible. Changes may be possible before dispatch.</p></details><details><summary>How can I track my order?</summary><p>Tracking details will be shared after dispatch. Keep your order reference available when enquiring.</p></details><details><summary>Do you offer styling assistance?</summary><p>Yes. Send your occasion, preferred colours and styling needs through our contact page.</p></details>`},
+          privacy:{title:'PRIVACY POLICY',intro:'How VYRA handles information shared through this website.',body:`<h2>Information We Collect</h2><p>We may collect details you submit through contact, account, checkout or enquiry forms, including your name, email and message.</p><h2>How We Use Information</h2><p>Information is used to respond to enquiries, process requests and improve your browsing experience.</p><h2>Storage & Security</h2><p>Cart and wishlist preferences are stored locally in your browser. Please avoid submitting sensitive information through website forms.</p><h2>Your Choices</h2><p>You may clear browser storage or contact VYRA to request removal of information you submitted.</p>`},
+          terms:{title:'TERMS & CONDITIONS',intro:'General terms for browsing and shopping with VYRA.',body:`<h2>Website Use</h2><p>Content on this website is provided for general browsing and shopping information. Product details and availability may change.</p><h2>Orders & Pricing</h2><p>Prices are displayed in INR. Final order confirmation and applicable charges will be shown before payment is completed.</p><h2>Product Presentation</h2><p>Colours can appear slightly different across screens. Minor variations are natural in handcrafted textiles.</p><h2>Updates</h2><p>These terms may be updated as VYRA services and policies evolve.</p>`}
+        };
+        const page=support[type]||support.shipping;
+        routeApp.innerHTML=`<div class="route-page">${headerMarkup()}<section class="page-hero reveal"><span class="section-kicker">CUSTOMER SUPPORT</span><h1>${page.title}</h1><p>${page.intro}</p></section><section class="route-content"><div class="support-layout reveal">${page.body}<a class="text-link" href="#contact">CONTACT VYRA <span>→</span></a></div></section>${footerMarkup()}</div>`;initReveal()
+      }
+      function initReveal(){const items=document.querySelectorAll('.reveal:not(.visible)');if(!('IntersectionObserver' in window)){items.forEach(el=>el.classList.add('visible'));return}const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.12});items.forEach(el=>observer.observe(el))}
+      function showHome(){journeySection.style.display='block';homeContent.style.display='block';routeApp.hidden=true;routeApp.innerHTML='';renderHomePreview();initReveal()}
+      function renderRoute(){const hash=location.hash.slice(1)||'journey';const [route,param]=hash.split('/');if(route==='home-frame'){showHome();requestAnimationFrame(()=>{const travel=Math.max(1,journeySection.offsetHeight-innerHeight);window.scrollTo({top:travel*homeFrameProgress,behavior:'smooth'})});return}if(['journey','home','story','collections-preview'].includes(route)){showHome();requestAnimationFrame(()=>{const target=route==='story'?document.querySelector('#story'):route==='collections-preview'?document.querySelector('#collections-preview'):document.querySelector('#journey');target?.scrollIntoView({behavior:'smooth',block:'start'})});return}journeySection.style.display='none';homeContent.style.display='none';routeApp.hidden=false;routeApp.innerHTML='';if(route==='collections')renderCollections();else if(route==='about')renderAbout();else if(route==='contact')renderContact();else if(route==='wishlist')renderWishlist();else if(route==='cart')renderCart();else if(route==='product')renderProduct(param);else if(route==='forgot-password')renderLogin('forgot');else if(route==='create-account')renderLogin('create');else if(route==='login')renderLogin();else if(route==='account')renderAccount(param||'overview');else if(route==='checkout')renderCheckout();else if(route.startsWith('support-'))renderSupport(route.replace('support-',''));else if(route.startsWith('social-'))renderContact();else renderCollections();updateCounts();window.scrollTo({top:0,behavior:'smooth'})}
+      routeApp.addEventListener('click',event=>{const target=event.target.closest('[data-action]');if(!target)return;const action=target.dataset.action,id=target.dataset.id;if(action==='wishlist')toggleWishlist(id);if(action==='cart'){addToCart(id);updateCounts()}if(action==='remove'){delete cart[id];saveStore();updateCounts();renderRoute()}if(action==='qty'){cart[id]=Math.max(1,cart[id]+Number(target.dataset.delta));saveStore();updateCounts();renderRoute()}if(action==='filter'){const filter=target.dataset.filter;const filters=['All Sarees','Traditional','Wedding','Festive','Contemporary'];routeApp.querySelectorAll('.filter-button').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));routeApp.querySelector('#collection-grid').innerHTML=products.filter(p=>filter==='All Sarees'||p.category===filter).map(productCard).join('');initReveal()}});
+      homeContent.addEventListener('click',event=>{const target=event.target.closest('[data-action]');if(!target)return;if(target.dataset.action==='wishlist')toggleWishlist(target.dataset.id);if(target.dataset.action==='cart'){addToCart(target.dataset.id);updateCounts()}});
+      routeApp.addEventListener('submit',event=>{const form=event.target.closest('form');if(!form)return;event.preventDefault();const error=form.querySelector('.form-error'),success=form.querySelector('.form-success');if(!form.checkValidity()){form.reportValidity();if(error)error.textContent='Please complete all required fields.';return}if(error)error.textContent='';const data=new FormData(form),formType=form.dataset.form;if(formType==='login'){const email=String(data.get('email')||''),password=String(data.get('password')||'');if(email!== 'demo@vyra.com'||password!== 'vyra123'){if(error)error.textContent='Use the demo email and password shown above.';return}currentUser={name:'VYRA Member',email};localStorage.setItem('vyra-user',JSON.stringify(currentUser));location.hash='#account';return}if(formType==='create'){currentUser={name:String(data.get('name')||'VYRA Member'),email:String(data.get('email')||'')};localStorage.setItem('vyra-user',JSON.stringify(currentUser));location.hash='#account';return}if(formType==='profile'){currentUser={name:String(data.get('name')||currentUser.name),email:String(data.get('email')||currentUser.email)};localStorage.setItem('vyra-user',JSON.stringify(currentUser));if(success)success.hidden=false;updateCounts();return}if(success)success.hidden=false});
+      addEventListener('hashchange',renderRoute);
+      function render(){raf=0;shown+=(target-shown)*.22;if(Math.abs(target-shown)<.00055)shown=target;const f=frameAt(shown),key=urlAt(f.global);if(key!==current){current=key;frame.src=key;warm(key);if(Math.abs(f.global-lastWarmAt)>=8){lastWarmAt=f.global;for(let step=1;step<=5;step++)warm(urlAt(Math.max(0,Math.min(count-1,f.global+scrollDirection*step))))}}progress.style.width=`${shown*100}%`;cinematicTitle.style.opacity=titleOpacity(shown);const opacity=heroOpacity(shown);vyraHero.style.opacity=opacity;vyraHero.inert=opacity<.01;const headerReveal=revealAmount(shown,heroRevealProgress,heroRevealProgress+.024),contentReveal=revealAmount(shown,heroRevealProgress+.008,heroRevealProgress+.044);vyraHeader.style.opacity=headerReveal;vyraHeader.style.transform=`translateY(${(1-headerReveal)*-12}px)`;vyraWelcome.style.opacity=contentReveal;vyraWelcome.style.transform=`translateY(${(1-contentReveal)*18}px)`;if(shown!==target)raf=requestAnimationFrame(render)}
+      function onScroll(){const travel=Math.max(1,journey.offsetHeight-innerHeight),next=Math.min(1,Math.max(0,-journey.getBoundingClientRect().top/travel));if(next!==target)scrollDirection=next>target?1:-1;target=next;if(!raf)raf=requestAnimationFrame(render)}
+      addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
+      updateCounts();renderRoute();
+    })();
+  </script>
+</body>
+</html>
